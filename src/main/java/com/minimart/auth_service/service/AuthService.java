@@ -4,6 +4,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.minimart.auth_service.dto.LoginRequestDTO;
 import com.minimart.auth_service.dto.RegisterRequestDTO;
 import com.minimart.auth_service.dto.RequestResponseDTO;
 import com.minimart.auth_service.entity.User;
@@ -45,5 +46,24 @@ public class AuthService {
 
         // Step5: Map the saved user object with responseDTO object of user
         return modelMapper.map(savedUser, RequestResponseDTO.class);
+    }
+
+
+    public boolean loginUser(LoginRequestDTO login) {
+        String email = login.getEmail();
+
+        User user = userRepository.findByEmail(email);
+
+        if(user == null) {
+            throw new RuntimeException("Invalid email or password");
+        }
+
+        boolean checkPassword = passwordEncoder.matches(login.getPassword(), user.getPassword());
+
+        if(!checkPassword) {
+            throw new RuntimeException("Invalid email or password");
+        }
+
+        return checkPassword;
     }
 }
