@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.minimart.auth_service.dto.LoginRequestDTO;
+import com.minimart.auth_service.dto.LoginResponseDTO;
 import com.minimart.auth_service.dto.RegisterRequestDTO;
 import com.minimart.auth_service.dto.RequestResponseDTO;
 import com.minimart.auth_service.service.AuthService;
@@ -30,7 +31,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public boolean loginUser(@RequestBody @Valid LoginRequestDTO login) {
+    public LoginResponseDTO loginUser(@RequestBody @Valid LoginRequestDTO login) {
         return authService.loginUser(login);
     }
 }

@@ -5,9 +5,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.minimart.auth_service.dto.LoginRequestDTO;
+import com.minimart.auth_service.dto.LoginResponseDTO;
 import com.minimart.auth_service.dto.RegisterRequestDTO;
 import com.minimart.auth_service.dto.RequestResponseDTO;
 import com.minimart.auth_service.entity.User;
+import com.minimart.auth_service.exception.InvalidCredentialsException;
 import com.minimart.auth_service.repository.UserRepository;
 
 @Service
@@ -16,11 +18,13 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final ModelMapper modelMapper;
+    private final JwtService jwtService;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, ModelMapper modelMapper) {
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, ModelMapper modelMapper, JwtService jwtService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.modelMapper = modelMapper;
+        this.jwtService = jwtService;
     }
 
     public RequestResponseDTO register(RegisterRequestDTO request) {
@@ -49,21 +53,23 @@ public class AuthService {
     }
 
 
-    public boolean loginUser(LoginRequestDTO login) {
+    public LoginResponseDTO loginUser(LoginRequestDTO login) {
         String email = login.getEmail();
 
         User user = userRepository.findByEmail(email);
 
         if(user == null) {
-            throw new RuntimeException("Invalid email or password");
+            throw new InvalidCredentialsException("Invalid email or password");
         }
 
         boolean checkPassword = passwordEncoder.matches(login.getPassword(), user.getPassword());
 
         if(!checkPassword) {
-            throw new RuntimeException("Invalid email or password");
+            throw new InvalidCredentialsException("Invalid email or password");
         }
 
-        return checkPassword;
+        String token = jwtService.generateToken(user);
+
+        return new LoginResponseDTO(token, "Bearer");
     }
 }
