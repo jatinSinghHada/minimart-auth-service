@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import com.minimart.auth_service.entity.User;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -43,6 +44,15 @@ public class JwtService {
                 .expiration(expiration)
                 .signWith(signingKey, Jwts.SIG.HS256)
                 .compact();
+    }
+
+    public Claims extractAllClaims(String token) {
+        
+        return Jwts.parser()
+                .verifyWith(signingKey)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
     }
 }
 
